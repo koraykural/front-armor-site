@@ -89,13 +89,13 @@
   var buildUrl = "Build";
   var config = {
     arguments: [],
-    dataUrl: buildUrl + "/d3f7875192c299681e2f51e78d2b2f08.data.unityweb",
-    frameworkUrl: buildUrl + "/dabec2f815c2ed1faebfdcca228ef6cf.framework.js.unityweb",
-    codeUrl: buildUrl + "/05addaa02ee1a799f8c4da2b57e196aa.wasm.unityweb",
+    dataUrl: buildUrl + "/004deb47c99de9de08f80f14e10d31e6.data.unityweb",
+    frameworkUrl: buildUrl + "/0ee14f91f02296d7a4e13a42ce97e0e1.framework.js.unityweb",
+    codeUrl: buildUrl + "/9ceed1c318b117563122f4457ea53a4a.wasm.unityweb",
     streamingAssetsUrl: "StreamingAssets",
     companyName: "Front Armor",
     productName: "Front Armor",
-    productVersion: "1.0",
+    productVersion: "1.1",
     // cap the render resolution: phones report DPR 3, which costs a lot of fill rate for little gain
     devicePixelRatio: Math.min(window.devicePixelRatio || 1, 2),
     showBanner: function (msg, type) { if (type === "error") showErr(msg); else console.warn(msg); },
@@ -106,7 +106,7 @@
   document.addEventListener("contextmenu", function (e) { e.preventDefault(); });
 
   var script = document.createElement("script");
-  script.src = buildUrl + "/ce913a993c7703cc617312b150203a51.loader.js";
+  script.src = buildUrl + "/4b7a7e3c1cc84040b605ac327d0c46fc.loader.js";
   script.onload = function () {
     // one bar: download is the first 80%, the game's own boot (models, audio, menu) the last 20%. The game calls faReady when its menu is up.
     var shown = 0;
