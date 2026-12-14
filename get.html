@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Get Front Armor</title>
+<link rel="icon" href="favicon.png">
+<link rel="stylesheet" href="style.css">
+<script>
+// Store redirect for ads and social links that take a single URL.
+// get.html?s=<source>&m=<medium>&c=<campaign>
+//   Android -> Google Play with utm_* in the install referrer (GA4 first-user source/medium/campaign)
+//   iOS     -> App Store campaign link pt/ct (App Store Connect -> Acquisition -> Campaigns), ct = <source>_<campaign>
+//   other   -> this page with both buttons
+(function () {
+  var q = new URLSearchParams(location.search);
+  var clean = function (v, d) { return (v || d).replace(/[^a-z0-9_]/gi, '').slice(0, 40) || d; };
+  var s = clean(q.get('s'), 'web'), m = clean(q.get('m'), 'link'), c = clean(q.get('c'), 'none');
+  var play = 'https://play.google.com/store/apps/details?id=com.koraykural.frontarmor&referrer=' +
+    encodeURIComponent('utm_source=' + s + '&utm_medium=' + m + '&utm_campaign=' + c);
+  var ios = 'https://apps.apple.com/app/apple-store/id6837665359?pt=129256541&mt=8&ct=' + encodeURIComponent((s + '_' + c).slice(0, 40));
+  var ua = navigator.userAgent || '';
+  var isIOS = /iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
+  if (/Android/i.test(ua)) { location.replace(play); return; }
+  if (isIOS) { location.replace(ios); return; }
+  window.FA_LINKS = { play: play, ios: ios };
+})();
+</script>
+</head>
+<body>
+<main style="max-width:420px;margin:15vh auto;text-align:center;padding:0 20px">
+  <img src="icon.png" alt="" width="120" height="120" style="border-radius:26px">
+  <h1>Front Armor</h1>
+  <p>3D tank battles on your phone. Free to play.</p>
+  <p><a id="play" href="https://play.google.com/store/apps/details?id=com.koraykural.frontarmor">Get it on Google Play</a></p>
+  <p><a id="ios" href="https://apps.apple.com/app/id6837665359">Download on the App Store</a></p>
+</main>
+<script>
+if (window.FA_LINKS) { document.getElementById('play').href = FA_LINKS.play; document.getElementById('ios').href = FA_LINKS.ios; }
+</script>
+</body>
+</html>
