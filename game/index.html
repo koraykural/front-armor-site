@@ -41,6 +41,7 @@
 
   .dock { position: absolute; left: 0; right: 0; bottom: 0; padding: 0 20px max(22px, env(safe-area-inset-bottom)); display: flex; flex-direction: column; align-items: center; gap: 12px; }
   .status { font-weight: 700; font-size: 11px; letter-spacing: .3em; color: var(--muted); }
+  .mb { height: 14px; font-weight: 700; font-size: 13px; color: var(--fg); font-variant-numeric: tabular-nums; }
   .track { width: min(320px, 78vw); height: 8px; border-radius: 4px; background: rgba(0,0,0,.5); box-shadow: inset 0 0 0 1px rgba(235,232,213,.08); overflow: hidden; }
   .fill { height: 100%; width: 0; border-radius: 4px; background: linear-gradient(90deg, #c99a33, var(--accent) 60%, #f3d27e); box-shadow: 0 0 12px rgba(226,181,72,.6); transition: width .25s ease; }
   .links { display: flex; gap: 18px; font-size: 12px; font-weight: 500; color: var(--muted); }
@@ -65,6 +66,25 @@
   @media (min-aspect-ratio: 5/4) and (max-height: 420px) {
     .brand img { width: 60px; height: 60px; } h1 { font-size: 36px; margin-top: 8px; }
   }
+  /* the preview's last page (DemoPage.cs calls faMore): what the app has, with the store buttons */
+  #more { position: absolute; inset: 0; z-index: 3; display: none; overflow: auto; background: #173f39; color: #fff6df; text-align: center; -webkit-overflow-scrolling: touch; }
+  #more.on { display: flex; }
+  #more .in { margin: auto; width: min(100%, 940px); padding: max(20px, env(safe-area-inset-top)) 16px max(20px, env(safe-area-inset-bottom)); display: flex; flex-direction: column; gap: 14px; }
+  #more h2 { margin: 0; font-size: clamp(25px, 4.4vw, 40px); line-height: 1.1; }
+  #more p { margin: 0 auto; max-width: 620px; font-size: 16px; font-weight: 500; line-height: 1.35; }
+  #more .pics { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+  #more figure { margin: 0; background: #fff6df; color: #1d2433; border-radius: 14px; overflow: hidden; border: 2px solid #1d2433; }
+  #more figure img { display: block; width: 100%; aspect-ratio: 4 / 3; object-fit: cover; background: #d8c592; }
+  #more figcaption { padding: 7px 6px 8px; font-weight: 700; font-size: 15px; line-height: 1.15; }
+  #more .get { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; align-items: center; }
+  #more .get a { display: flex; align-items: center; gap: 10px; min-height: 56px; padding: 0 22px; border-radius: 14px; background: #ffc01f; color: #1d2433; text-decoration: none; font-weight: 700; font-size: 20px; border: 2px solid #1d2433; box-shadow: 0 4px 0 #1d2433; }
+  #more .get a img { width: 26px; height: 26px; object-fit: contain; filter: brightness(0); }
+  #more .qr { display: none; align-items: center; gap: 10px; font-weight: 700; font-size: 15px; text-align: left; max-width: 230px; }
+  #more .qr img { width: 92px; height: 92px; border-radius: 8px; }
+  #more.desk .qr { display: flex; }
+  #more button { align-self: center; min-height: 44px; padding: 0 16px; background: none; border: 0; color: #b9e0cf; font: 700 16px "Chakra Petch", system-ui, sans-serif; text-decoration: underline; cursor: pointer; }
+  @media (min-aspect-ratio: 1/1) { #more .pics { grid-template-columns: repeat(3, 1fr); } #more figure img { max-height: 25vh; } }
+
   @media (prefers-reduced-motion: reduce) { .art { animation: none; } }
 </style>
 </head>
@@ -80,25 +100,76 @@
     <div class="err" id="err"></div>
     <div class="status" id="status">LOADING</div>
     <div class="track"><div class="fill" id="fill"></div></div>
+    <div class="mb" id="mb"></div>
     <nav class="links"><a href="https://koraykural.github.io/front-armor-site/support.html" target="_blank" rel="noopener">Support</a><a href="https://koraykural.github.io/front-armor-site/privacy.html" target="_blank" rel="noopener">Privacy</a><a href="https://koraykural.com" target="_blank" rel="noopener">koraykural.com</a></nav>
+  </div>
+</div>
+<div id="more" role="dialog" aria-modal="true" aria-labelledby="moreT">
+  <div class="in">
+    <h2 id="moreT"></h2><p id="moreB"></p>
+    <div class="get">
+      <a id="getIos" target="_blank" rel="noopener" href="https://apps.apple.com/app/apple-store/id6837665359?pt=129256541&amp;mt=8&amp;ct=web_preview"><img src="TemplateData/store_apple.png" alt="">App Store</a>
+      <a id="getPlay" target="_blank" rel="noopener" href="https://play.google.com/store/apps/details?id=com.koraykural.frontarmor&amp;referrer=utm_source%3Dweb%26utm_medium%3Dpreview%26utm_campaign%3Dpreview"><img src="TemplateData/store_play.png" alt="">Google Play</a>
+      <div class="qr"><img id="qr" alt=""><span id="moreQ"></span></div>
+    </div>
+    <div class="pics" id="pics"></div>
+    <button id="moreX" type="button"></button>
   </div>
 </div>
 <script>
   var canvas = document.getElementById("game"), fill = document.getElementById("fill"), statusEl = document.getElementById("status"), err = document.getElementById("err");
   function showErr(msg) { err.textContent = msg; err.classList.add("on"); }
   var buildUrl = "Build";
+  // megabytes: every build file's size [packed, unpacked], filled in by ProjectSetup.PageSizes. The browser unpacks while it downloads and hands over
+  // unpacked bytes, so the share that has arrived times the packed size = what was downloaded. Files from the browser's own store aren't fetched: no numbers then.
+  var SIZES = {"4b3d3cbfc2ab050fb5d1c03ca65d0863.framework.js.unityweb":[102845,545761],"d507c6cf23cec7089583c481cb4a8a6b.wasm.unityweb":[12011663,36427637],"e9143808d0fc4b38f047db1c30f171e1.data.unityweb":[25133799,36419036]}, mbEl = document.getElementById("mb"), total = 0, got = {}, onBytes = null;
+  for (var k in SIZES) if (k.indexOf(".framework.") > 0) delete SIZES[k]; else total += SIZES[k][0]; // the framework (0.1 MB) comes as a script tag
+  function loaded() { var n = 0; for (var k in got) n += SIZES[k][0] * Math.min(1, got[k] / SIZES[k][1]); return n; }
+  function count(name, n) {
+    got[name] = (got[name] || 0) + n; var b = loaded();
+    mbEl.textContent = (b / 1048576).toFixed(1) + " / " + (total / 1048576).toFixed(1) + " MB"; if (onBytes) onBytes(b / total);
+  }
+  var fetch0 = window.fetch;
+  window.fetch = function (u, o) {
+    var name = String(u && u.url || u).split("?")[0].split("/").pop();
+    return fetch0.call(window, u, o).then(function (r) {
+      if (!SIZES[name] || !r.ok || !r.body) return r;
+      var packed = r.headers.get("Content-Encoding") ? 1 : SIZES[name][1] / SIZES[name][0]; // a host that sends the packed file as it is: packed bytes arrive
+      got[name] = 0; count(name, 0);
+      function hook() { var body = r.body, open = body.getReader.bind(body); body.getReader = function () {
+        var rd = open();
+        return { read: function () { return rd.read().then(function (e) { if (e.value) count(name, e.value.length * packed); return e; }); }, cancel: function (x) { return rd.cancel(x); }, releaseLock: function () { rd.releaseLock(); }, closed: rd.closed };
+      }; }
+      hook(); r.clone = function () { var c = Response.prototype.clone.call(r); hook(); return c; }; // Unity clones the data file to store it: r then has a new body
+      return r;
+    });
+  };
   var config = {
     arguments: [],
-    dataUrl: buildUrl + "/bb63fb2870e28538a39ebccb7a46a1b1.data.unityweb",
-    frameworkUrl: buildUrl + "/100796c0837ce8bf78ddf23fa2aa6573.framework.js.unityweb",
-    codeUrl: buildUrl + "/aadb42f70871a7fc6c0c63cc2b1c67b9.wasm.unityweb",
+    dataUrl: buildUrl + "/e9143808d0fc4b38f047db1c30f171e1.data.unityweb",
+    frameworkUrl: buildUrl + "/4b3d3cbfc2ab050fb5d1c03ca65d0863.framework.js.unityweb",
+    codeUrl: buildUrl + "/d507c6cf23cec7089583c481cb4a8a6b.wasm.unityweb",
     streamingAssetsUrl: "StreamingAssets",
     companyName: "Front Armor",
     productName: "Front Armor",
-    productVersion: "1.6.1",
+    productVersion: "1.7",
     // cap the render resolution: phones report DPR 3, which costs a lot of fill rate for little gain
     devicePixelRatio: Math.min(window.devicePixelRatio || 1, 2),
     showBanner: function (msg, type) { if (type === "error") showErr(msg); else console.warn(msg); },
+  };
+  // the preview's last page: d = texts in the player's language and the pictures (DemoPage.cs)
+  var more = document.getElementById("more");
+  function moreClose() { more.classList.remove("on"); canvas.focus(); }
+  document.getElementById("moreX").onclick = moreClose;
+  document.addEventListener("keydown", function (e) { if (e.key === "Escape" && more.classList.contains("on")) { e.stopImmediatePropagation(); moreClose(); } }, true);
+  window.faMore = function (d) {
+    var $ = function (id) { return document.getElementById(id); }, u = navigator.userAgent, ios = /iPhone|iPad|iPod/.test(u) || (/Macintosh/.test(u) && navigator.maxTouchPoints > 1), droid = /Android/.test(u);
+    more.lang = d.lang; $("moreT").textContent = d.title; $("moreB").textContent = d.body; $("moreQ").textContent = d.scan; $("moreX").textContent = d.close;
+    $("getIos").style.display = droid ? "none" : ""; $("getPlay").style.display = ios ? "none" : ""; // a phone gets its own store
+    if (!ios && !droid) { more.classList.add("desk"); $("qr").src = "TemplateData/qr.svg"; }
+    var p = $("pics"); p.textContent = "";
+    d.items.forEach(function (i) { var f = document.createElement("figure"), im = new Image(), c = document.createElement("figcaption"); im.alt = ""; im.src = "TemplateData/more/" + i.pic + ".webp"; c.textContent = i.text; f.append(im, c); p.append(f); });
+    more.classList.add("on"); more.scrollTop = 0; $("moreX").focus({ preventScroll: true });
   };
   // no page zoom / scroll gestures over the game
   document.addEventListener("gesturestart", function (e) { e.preventDefault(); });
@@ -106,18 +177,19 @@
   document.addEventListener("contextmenu", function (e) { e.preventDefault(); });
 
   var script = document.createElement("script");
-  script.src = buildUrl + "/9abbd0a60ee42c2742caaaa8756b26a9.loader.js";
+  script.src = buildUrl + "/81f128b24834acc20659ff01ba12cc76.loader.js";
   script.onload = function () {
     // one bar: download is the first 80%, the game's own boot (models, audio, menu) the last 20%. The game calls faReady when its menu is up.
     var shown = 0;
     function bar(p) { p = Math.max(shown, Math.min(1, p)); shown = p; fill.style.width = (p * 100).toFixed(1) + "%"; statusEl.textContent = "LOADING  " + Math.round(p * 100) + "%"; }
+    onBytes = function (p) { bar(.8 * p); };
     window.faBoot = function (p) { bar(.8 + .2 * p); };
     window.faReady = function () {
       bar(1); var l = document.getElementById("loader"); if (!l) return;
       l.classList.add("gone"); canvas.focus(); setTimeout(function () { l.remove(); }, 600);
     };
-    createUnityInstance(canvas, config, function (p) { bar(.8 * p); })
-      .then(function () { setTimeout(function () { if (shown < .8) bar(.8); }, 0); setTimeout(window.faReady, 20000); }) // safety net if the ready call never comes
+    createUnityInstance(canvas, config, function (p) { if (!total) bar(.8 * p); })
+      .then(function () { if (loaded() < total * .99) mbEl.textContent = ""; /* part of it came from the browser's own store */ setTimeout(function () { if (shown < .8) bar(.8); }, 0); setTimeout(window.faReady, 20000); }) // safety net if the ready call never comes
       .catch(function (m) { showErr(String(m)); });
   };
   script.onerror = function () { showErr("Could not load the game. Check your connection and reload."); };
