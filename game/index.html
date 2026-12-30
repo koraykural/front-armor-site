@@ -122,7 +122,7 @@
   var buildUrl = "Build";
   // megabytes: every build file's size [packed, unpacked], filled in by ProjectSetup.PageSizes. The browser unpacks while it downloads and hands over
   // unpacked bytes, so the share that has arrived times the packed size = what was downloaded. Files from the browser's own store aren't fetched: no numbers then.
-  var SIZES = {"4b3d3cbfc2ab050fb5d1c03ca65d0863.framework.js.unityweb":[102845,545761],"d507c6cf23cec7089583c481cb4a8a6b.wasm.unityweb":[12011663,36427637],"e9143808d0fc4b38f047db1c30f171e1.data.unityweb":[25133799,36419036]}, mbEl = document.getElementById("mb"), total = 0, got = {}, onBytes = null;
+  var SIZES = {"4b3d3cbfc2ab050fb5d1c03ca65d0863.framework.js.unityweb":[102845,545761],"9710909a4905e903b35f5681f7346cd1.data.unityweb":[25144416,36427950],"e88f3c9f78526c1566e5dfadf04e298d.wasm.unityweb":[12010928,36427676]}, mbEl = document.getElementById("mb"), total = 0, got = {}, onBytes = null;
   for (var k in SIZES) if (k.indexOf(".framework.") > 0) delete SIZES[k]; else total += SIZES[k][0]; // the framework (0.1 MB) comes as a script tag
   function loaded() { var n = 0; for (var k in got) n += SIZES[k][0] * Math.min(1, got[k] / SIZES[k][1]); return n; }
   function count(name, n) {
@@ -146,9 +146,9 @@
   };
   var config = {
     arguments: [],
-    dataUrl: buildUrl + "/e9143808d0fc4b38f047db1c30f171e1.data.unityweb",
+    dataUrl: buildUrl + "/9710909a4905e903b35f5681f7346cd1.data.unityweb",
     frameworkUrl: buildUrl + "/4b3d3cbfc2ab050fb5d1c03ca65d0863.framework.js.unityweb",
-    codeUrl: buildUrl + "/d507c6cf23cec7089583c481cb4a8a6b.wasm.unityweb",
+    codeUrl: buildUrl + "/e88f3c9f78526c1566e5dfadf04e298d.wasm.unityweb",
     streamingAssetsUrl: "StreamingAssets",
     companyName: "Front Armor",
     productName: "Front Armor",
@@ -177,7 +177,7 @@
   document.addEventListener("contextmenu", function (e) { e.preventDefault(); });
 
   var script = document.createElement("script");
-  script.src = buildUrl + "/81f128b24834acc20659ff01ba12cc76.loader.js";
+  script.src = buildUrl + "/f65358a2a9f3f9ec45708450c0e0ce0f.loader.js";
   script.onload = function () {
     // one bar: download is the first 80%, the game's own boot (models, audio, menu) the last 20%. The game calls faReady when its menu is up.
     var shown = 0;
