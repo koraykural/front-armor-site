@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#173f39">
+<meta name="robots" content="noindex">
+<!-- Behind a friend's platoon invite (docs/Platoon.md "Invite link"): a phone with the game never sees this page, the link opens the game. Seen without the game, or inside another app's browser. -->
+<meta property="og:title" content="Join my platoon in Front Armor">
+<meta property="og:description" content="3D tank battles on your phone. Free to play.">
+<meta property="og:image" content="https://front-armor.koraykural.com/TemplateData/og.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<title>Front Armor</title>
+<link rel="icon" type="image/png" href="/TemplateData/favicon.png">
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; min-height: 100vh; min-height: 100dvh; display: flex; background: #173f39; color: #fff6df; font: 500 17px/1.4 system-ui, sans-serif; text-align: center; }
+  main { margin: auto; width: min(100%, 420px); padding: 24px 20px; display: flex; flex-direction: column; align-items: center; gap: 16px; }
+  .icon { width: 96px; height: 96px; border-radius: 22%; }
+  h1 { margin: 0; font-size: 28px; line-height: 1.15; }
+  p { margin: 0; }
+  a { display: block; width: 100%; padding: 15px 18px; border-radius: 14px; border: 2px solid #1d2433; background: #ffc01f; color: #1d2433; font-weight: 800; font-size: 20px; text-decoration: none; }
+  a.two { background: none; border-color: #b9e0cf; color: #fff6df; font-size: 17px; padding: 12px 18px; }
+  .code { font-weight: 800; font-size: 32px; letter-spacing: .08em; user-select: all; -webkit-user-select: all; }
+  [hidden] { display: none; }
+</style>
+</head>
+<body>
+<main>
+  <img class="icon" src="/TemplateData/icon.webp" alt="Front Armor">
+  <h1 id="t"></h1>
+  <a id="ios" href="https://apps.apple.com/app/apple-store/id6837665359?pt=129256541&amp;mt=8&amp;ct=platoon_invite">App Store</a>
+  <a id="play" href="https://play.google.com/store/apps/details?id=com.koraykural.frontarmor&amp;referrer=utm_source%3Dplatoon%26utm_medium%3Dinvite%26utm_campaign%3Dinvite">Google Play</a>
+  <a id="open" class="two" hidden></a>
+  <p id="how"></p>
+  <div class="code" id="code"></div>
+</main>
+<script>
+(function () {
+  // title, title without a code, get the game, open the game, what to do after installing
+  var T = {
+    en: ["You're invited to Platoon {n}!", "Join a platoon in Front Armor!", "Get the game", "Open the game", "Just installed it? Tap your friend's link again. Or type this code in the game under Platoon:"],
+    de: ["Du bist in Platoon {n} eingeladen!", "Komm in ein Platoon in Front Armor!", "Spiel holen", "Spiel öffnen", "Gerade installiert? Tippe noch mal auf den Link. Oder gib diesen Code im Spiel unter Platoon ein:"],
+    es: ["¡Te invitan al pelotón {n}!", "¡Únete a un pelotón en Front Armor!", "Descargar el juego", "Abrir el juego", "¿Ya lo instalaste? Toca otra vez el enlace. O escribe este código en el juego, en Pelotón:"],
+    fr: ["Tu es invité dans le peloton {n} !", "Rejoins un peloton dans Front Armor !", "Télécharger le jeu", "Ouvrir le jeu", "Tu viens de l'installer ? Touche encore le lien. Ou entre ce code dans le jeu, dans Peloton :"],
+    id: ["Kamu diundang ke Peleton {n}!", "Ayo gabung peleton di Front Armor!", "Unduh game", "Buka game", "Sudah dipasang? Ketuk lagi link temanmu. Atau masukkan kode ini di game, di menu Peleton:"],
+    it: ["Hai un invito per il plotone {n}!", "Entra in un plotone in Front Armor!", "Scarica il gioco", "Apri il gioco", "L'hai appena installato? Tocca di nuovo il link. Oppure scrivi questo codice nel gioco, in Plotone:"],
+    ja: ["小隊{n}に招待されました！", "Front Armorで小隊に参加しよう！", "ゲームを入手", "ゲームを開く", "インストールしたら、もう一度リンクをタップしてください。ゲームの「小隊」でこのコードを入力してもOK：", ],
+    ko: ["소대 {n}에 초대받았습니다!", "Front Armor에서 소대에 들어오세요!", "게임 받기", "게임 열기", "설치했다면 링크를 다시 누르세요. 게임의 소대 메뉴에서 이 코드를 입력해도 됩니다:"],
+    pt: ["Você foi convidado para o pelotão {n}!", "Entre em um pelotão no Front Armor!", "Baixar o jogo", "Abrir o jogo", "Acabou de instalar? Toque no link de novo. Ou digite este código no jogo, em Pelotão:"],
+    ru: ["Тебя зовут во взвод {n}!", "Вступай во взвод в Front Armor!", "Скачать игру", "Открыть игру", "Уже установлена? Нажми на ссылку ещё раз. Или введи этот код в игре, в разделе «Взвод»:"],
+    tr: ["{n}. Müfrezeye davet edildin!", "Front Armor'da bir müfrezeye katıl!", "Oyunu indir", "Oyunu aç", "Yeni mi yükledin? Linke tekrar dokun. Ya da bu kodu oyunda Müfreze bölümüne yaz:"],
+    zh: ["你被邀请加入小队{n}！", "来 Front Armor 加入小队吧！", "下载游戏", "打开游戏", "装好了？再点一次朋友的链接，或在游戏的小队页面输入这个代码："]
+  };
+  var $ = function (id) { return document.getElementById(id); }, l = (navigator.language || "en").slice(0, 2).toLowerCase(); if (l === "in") l = "id"; if (!T[l]) l = "en";
+  var x = T[l], ua = navigator.userAgent || "", android = /Android/i.test(ua), ios = /iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
+  var m = /^(\d{1,7})[ +]?([A-Z0-9]{3})$/i.exec(new URLSearchParams(location.search).get("c") || ""), code = m ? m[1] + m[2].toUpperCase() : "";
+  document.documentElement.lang = l; $("t").textContent = m ? x[0].replace("{n}", m[1]) : x[1]; $("how").textContent = x[4]; $("code").textContent = m ? m[1] + " " + m[2].toUpperCase() : ""; $("how").hidden = $("code").hidden = !m;
+  $("ios").hidden = android; $("play").hidden = ios; if (android) $("play").textContent = x[2]; if (ios) $("ios").textContent = x[2]; $("open").textContent = x[3];
+  if (m && ios) { $("open").hidden = false; $("open").href = "frontarmor://join?c=" + code; }
+  // without the game (or an older one) Android goes on to its store page by itself
+  if (m && android) { $("open").hidden = false; $("open").href = "intent://join?c=" + code + "#Intent;scheme=frontarmor;package=com.koraykural.frontarmor;S.browser_fallback_url=" + encodeURIComponent($("play").href) + ";end"; }
+})();
+</script>
+</body>
+</html>
